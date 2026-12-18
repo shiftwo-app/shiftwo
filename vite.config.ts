@@ -8,7 +8,7 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 // それ以外（Node・テスト）は今までどおり
 const cloudflareBuild = process.env.CLOUDFLARE === "1";
 // Cloudflare 向けの build に入れる DB（sqlite は D1、postgresql は Hyperdrive）。
-// wrangler.jsonc の DATABASE_PROVIDER と同じにする（食い違うと起動時に止まる）
+// cloudflare.config.ts も同じ環境変数を見て、DATABASE_PROVIDER と DB の binding を決める
 const cloudflareDatabase =
 	process.env.CLOUDFLARE_DATABASE === "postgresql" ? "hyperdrive" : "d1";
 // BUNDLE_SERVER=1 のとき（Docker のイメージを作るとき）は、Node 向けの build でも、
@@ -44,6 +44,10 @@ export default defineConfig({
 	server: {
 		port: 3000,
 	},
+	// Workers の build ではソースマップも出す（cf deploy がアップロードし、エラーの場所がわかる）
+	...(cloudflareBuild
+		? { environments: { ssr: { build: { sourcemap: true } } } }
+		: {}),
 	...(bundleServer
 		? {
 				ssr: {
@@ -85,8 +89,11 @@ export default defineConfig({
 		// Cloudflare の plugin は最初に置く。SSR の環境を Workers（workerd）で動かす
 		...(cloudflareBuild
 			? [
+					// 設定は cloudflare.config.ts。SSR の環境（ssr）を Workers で動かす
 					(await import("@cloudflare/vite-plugin")).cloudflare({
-						viteEnvironment: { name: "ssr" },
+						// binding の型は src/platform/cloudflare-env.d.ts に手で書いている
+						// （生成される runtime の型は、ブラウザ（DOM）の型とぶつかるため）
+						types: { generate: false },
 					}),
 				]
 			: []),

@@ -1,4 +1,4 @@
-// Cloudflare Workers の binding（wrangler.jsonc）の型。使うところだけを書く。
+// Cloudflare Workers の binding（cloudflare.config.ts の worker.env）の型。使うところだけを書く。
 // @cloudflare/workers-types を全部読み込むと、ブラウザ（DOM）の型とぶつかるため
 declare module "cloudflare:workers" {
 	export const env: {

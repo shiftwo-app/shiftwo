@@ -263,44 +263,46 @@ docker compose up -d --build
 
 ## Cloudflare で動かす
 
-Cloudflare Workers に deploy できます。自分の Cloudflare アカウントで動かすときも、同じ手順です。設定は `wrangler.jsonc` にあります。
+Cloudflare Workers に deploy できます。自分の Cloudflare アカウントで動かすときも、同じ手順です。設定は `cloudflare.config.ts` にあり、deploy には Cloudflare の CLI（`cf`。依存に入っているので `pnpm exec cf` で使えます）を使います。
 
 | 役割             | 使うもの                                                                                 | 設定                                     |
 | ---------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------- |
-| DB               | D1（既定）か、Hyperdrive 経由の Postgres                                                 | `DATABASE_PROVIDER`                      |
+| DB               | D1（既定）か、Hyperdrive 経由の Postgres                                                 | `CLOUDFLARE_DATABASE`（build のとき）    |
 | アイコンの保存先 | R2                                                                                       | `STORAGE_DRIVER=r2`                      |
 | ログインのメール | [Email Service](https://developers.cloudflare.com/email-service/)（Workers Paid が要る） | `MAIL_TRANSPORT=cloudflare`・`MAIL_FROM` |
 
 ### はじめての deploy（D1 のとき）
 
-1. `wrangler.jsonc` の `name` と `vars`（`BETTER_AUTH_URL`・`MAIL_FROM` など）を自分のものに直す
-2. `pnpm wrangler login`
-3. 秘密の値を入れる：`pnpm wrangler secret put BETTER_AUTH_SECRET`（Discord を使うなら `DISCORD_CLIENT_ID`・`DISCORD_CLIENT_SECRET` も）
-4. `pnpm deploy:cloudflare`。D1 と R2 は ID を書いていなければ、このときに wrangler が作ります
-5. `pnpm d1:migrate:remote` で、D1 にマイグレーションを当てる（モデルを変えたあとも、deploy の前に毎回）
-6. Email Service で送り主のドメインを登録する（`MAIL_FROM` はそのドメインのアドレス）
+1. `cloudflare.config.ts` の `name` と、`BETTER_AUTH_URL`・`MAIL_FROM` などの値を自分のものに直す。Discord でログインしないなら、`DISCORD_CLIENT_ID`・`DISCORD_CLIENT_SECRET` の行を消す
+2. `pnpm exec cf auth login`
+3. 秘密の値（`BETTER_AUTH_SECRET`、Discord を使うなら `DISCORD_CLIENT_ID`・`DISCORD_CLIENT_SECRET`）を、コミットしないファイル（例：`.env.secrets`。`.env` で始まる名前は git に入りません）に書く
+4. `pnpm build:cloudflare && pnpm exec cf deploy --prebuilt --secrets-file .env.secrets`。D1 と R2 は、このときに cf が作ります
+5. 作られた D1 の ID を `pnpm exec cf d1 list` で調べ、`.env` に `CLOUDFLARE_D1_DATABASE_ID=<ID>` と書く（次からの deploy は、この D1 を使います）
+6. `pnpm d1:migrate:remote` で、D1 にマイグレーションを当てる（モデルを変えたあとも、deploy の前に毎回）
+7. Email Service で送り主のドメインを登録する（`MAIL_FROM` はそのドメインのアドレス）
+
+2 回目からは `pnpm deploy:cloudflare` だけで deploy できます。秘密の値を変えるときは `pnpm exec cf workers secrets update` を使います。
 
 ### Postgres（Hyperdrive）を使うとき
 
-1. `pnpm wrangler hyperdrive create shiftwo --connection-string="postgres://..."` で作る
-2. `wrangler.jsonc` の `hyperdrive` を有効にして ID を書き、`vars` の `DATABASE_PROVIDER` を `postgresql` にする
-3. `CLOUDFLARE_DATABASE=postgresql pnpm deploy:cloudflare` で deploy する（build に入れる DB を選ぶため。`DATABASE_PROVIDER` と食い違うと起動時に止まります）
-4. マイグレーションは Node から `DATABASE_URL` に直接つないで、`pnpm exec prisma migrate deploy` で当てる
+1. `pnpm exec cf hyperdrive create` で Hyperdrive を作る（接続先の Postgres を指定する）
+2. 作った ID を `CLOUDFLARE_HYPERDRIVE_ID` に入れて、`CLOUDFLARE_DATABASE=postgresql pnpm deploy:cloudflare` で deploy する。`DATABASE_PROVIDER` は、この `CLOUDFLARE_DATABASE` から決まります
+3. マイグレーションは Node から `DATABASE_URL` に直接つないで、`pnpm exec prisma migrate deploy` で当てる
 
 ### ローカルで Workers のランタイムを試す
 
 ```bash
-pnpm d1:migrate:local       # ローカルの D1（.wrangler/ の中）にマイグレーションを当てる
+pnpm d1:migrate:local       # ローカルの D1（.cloudflare/state の中）にマイグレーションを当てる
 pnpm dev:cloudflare         # http://localhost:3000
 ```
 
-- ローカルの秘密の値と `BETTER_AUTH_URL` は `.dev.vars` に書きます（`.dev.vars` があると `.env` は読まれません）
+- 秘密の値は `.env`（か `.dev.vars`）から読みます。ほかの設定値は `.env` では変えられないので、`cloudflare.config.ts` の中で mode（dev は `development`）によって分けています（`BETTER_AUTH_URL` は dev では `http://localhost:3000`）
 - D1・R2 はローカルに作られ、メールは送らずにターミナルへ出ます
-- Hyperdrive を試すときは、`hyperdrive` に `"localConnectionString": "postgres://..."` を足し、`CLOUDFLARE_DATABASE=postgresql pnpm dev:cloudflare` で起動します
+- Hyperdrive を試すときは、`.env` に `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgres://..."` を書き、`CLOUDFLARE_DATABASE=postgresql pnpm dev:cloudflare` で起動します
 
 ### しくみ
 
-- `CLOUDFLARE=1` のときだけ `vite.config.ts` が `@cloudflare/vite-plugin` を足し、`#platform`（`src/platform/`）を Workers 用に差し替えます。Node 用の build とテストは今までどおりです
+- `CLOUDFLARE=1` のときだけ `vite.config.ts` が `@cloudflare/vite-plugin`（設定は `cloudflare.config.ts` から読む。build の出力は `.cloudflare/output`）を足し、`#platform`（`src/platform/`）を Workers 用に差し替えます。Node 用の build とテストは今までどおりです
 - Workers では、Prisma Client を Workers 用（`runtime = "workerd"`）に別に作ったものを使います（`src/generated/prisma-*-workerd`）。クエリエンジンの wasm は DB ごとに約 1MB あるので、使う DB の分だけを build に入れます
 - Hyperdrive の接続はリクエストをまたいで使えないので、リクエストごとに作ります（`src/server.ts` と `src/lib/request-scope.server.ts`）。呼び出す側は `prisma` をそのまま使えます
 - **D1 にはトランザクションがありません。** `prisma.$transaction` の中の処理も 1 つずつ実行され、途中で失敗すると前の分は戻りません（ロールの付け替えや招待での参加など）。確実さが要るなら Postgres（Hyperdrive）を使ってください

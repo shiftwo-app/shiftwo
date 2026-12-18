@@ -64,5 +64,7 @@ jobs:
         run: pnpm build:cloudflare
         env:
           CLOUDFLARE_DATABASE: postgresql
+          # deploy はしないので、仮の ID でよい（cloudflare.config.ts は ID が無いと止める）
+          CLOUDFLARE_HYPERDRIVE_ID: ci-build-only
       - name: 依存の監査（本番の依存）
         run: pnpm audit --prod

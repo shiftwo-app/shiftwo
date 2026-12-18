@@ -1,6 +1,6 @@
 // Cloudflare Workers で動かすときの platform。see ./types.ts
 // CLOUDFLARE=1 の build でだけ使う（vite.config.ts の alias で "#platform" をこのファイルに向ける）。
-// binding と環境変数は cloudflare:workers の env から読む（wrangler.jsonc の vars・secrets と binding）
+// binding と環境変数は cloudflare:workers の env から読む（cloudflare.config.ts の worker.env）
 import { env, waitUntil } from "cloudflare:workers";
 import { cloudflareDatabase } from "#cloudflare-database";
 import { parseDatabaseProvider } from "../lib/database-provider";
@@ -9,7 +9,7 @@ import { cloudflareRealtime } from "./cloudflare-realtime.server";
 import { createR2BlobStore } from "../lib/storage/r2-store.server";
 import type { Platform } from "./types";
 
-// build に入れた DB（CLOUDFLARE_DATABASE）と、wrangler.jsonc の DATABASE_PROVIDER が食い違っていたら止める
+// build に入れた DB（CLOUDFLARE_DATABASE）と、DATABASE_PROVIDER が食い違っていたら止める（cloudflare.config.ts はふつう同じ値にする）
 const provider = parseDatabaseProvider(env.DATABASE_PROVIDER);
 if (provider !== cloudflareDatabase.provider) {
 	throw new Error(
@@ -19,7 +19,7 @@ if (provider !== cloudflareDatabase.provider) {
 
 const missingBinding = (name: string, setting: string) =>
 	new Error(
-		`wrangler.jsonc に ${name} の binding がありません（${setting} のときに要ります）`,
+		`cloudflare.config.ts に ${name} の binding がありません（${setting} のときに要ります）`,
 	);
 
 /** Cloudflare Email Service で送る（MAIL_TRANSPORT=cloudflare） */

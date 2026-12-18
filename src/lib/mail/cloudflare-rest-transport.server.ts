@@ -1,5 +1,5 @@
 // Cloudflare Email Service の REST API で送る（MAIL_TRANSPORT=cloudflare を Node：セルフホストで使うとき）。
-// Workers では REST ではなく binding（wrangler.jsonc の send_email）で送る（src/platform/cloudflare.server.ts）。
+// Workers では REST ではなく binding（cloudflare.config.ts の EMAIL）で送る（src/platform/cloudflare.server.ts）。
 //
 //   CLOUDFLARE_ACCOUNT_ID       … Cloudflare のアカウント ID
 //   CLOUDFLARE_EMAIL_API_TOKEN  … 「Email Sending: Edit」の権限を持つ API トークン
