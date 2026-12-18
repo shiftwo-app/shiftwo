@@ -30,8 +30,9 @@ const SideNav = ({
 			className={`group/side fixed top-14 bottom-0 left-0 z-30 hidden flex-col overflow-x-hidden border-r border-line bg-surface lg:flex ${pinned ? "w-60" : "w-16 transition-[width,box-shadow] duration-150 hover:w-60 hover:shadow-xl focus-within:w-60 focus-within:shadow-xl motion-reduce:transition-none"}`}
 		>
 			<div className="flex flex-1 flex-col gap-4 overflow-y-auto py-4">
-				{sections.map((section) => (
-					<div key={section.label} className="space-y-1">
+				{/* 並び（いまの単位・団体全体）は決まっているので位置を key にする。名前は団体とテナントで同じことがある */}
+				{sections.map((section, index) => (
+					<div key={index} className="space-y-1">
 						<p
 							className={`truncate px-5 text-[11px] font-bold whitespace-nowrap text-ink-muted ${reveal}`}
 						>
