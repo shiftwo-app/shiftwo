@@ -74,9 +74,10 @@ const MobileMenu = ({
 							</svg>
 						</button>
 					</div>
-					{sections.map((section) => (
+					{/* 並び（いまの単位・団体全体）は決まっているので位置を key にする。名前は団体とテナントで同じことがある */}
+					{sections.map((section, index) => (
 						<nav
-							key={section.label}
+							key={index}
 							aria-label={section.label}
 							className="flex flex-col gap-0.5 text-sm"
 						>
