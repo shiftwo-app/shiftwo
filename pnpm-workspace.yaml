@@ -10,6 +10,9 @@ allowBuilds:
 overrides:
   # Vite+ の推奨どおり、ほかの部品が要求する vite も Vite+ の vite（vite-plus-core）にそろえる
   vite@*: "catalog:"
+  # Prisma CLI が使う部品の、脆弱性が直った版（Prisma 7.10.1 は effect を 3.20.0 に固定している）
+  cross-spawn@7: ^7.1.1
+  effect@3: ^3.22.1
 
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
