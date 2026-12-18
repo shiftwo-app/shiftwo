@@ -10,13 +10,42 @@ allowBuilds:
 overrides:
   # Vite+ の推奨どおり、ほかの部品が要求する vite も Vite+ の vite（vite-plus-core）にそろえる
   vite@*: "catalog:"
+  # Prisma CLI が使う部品の、脆弱性が直った版（Prisma 7.10.1 は effect を 3.20.0 に固定している）
+  cross-spawn@7: ^7.1.1
+  effect@3: ^3.22.1
 
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.5.0
-  vite-plus: 1.5.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
+  vite-plus: 1.11.0
 
 peerDependencyRules:
   allowAny:
     - vite
   allowedVersions:
     vite: "*"
+
+# pnpm は公開から 1 日たたない版を入れない（供給網の攻撃への備え）。TypeScript 7.1 だけは公開直後の 7.1.2 を使うので、その版に限って外す
+minimumReleaseAgeExclude:
+  - "@typescript/typescript-aix-ppc64@7.1.2"
+  - "@typescript/typescript-android-arm64@7.1.2"
+  - "@typescript/typescript-darwin-arm64@7.1.2"
+  - "@typescript/typescript-darwin-x64@7.1.2"
+  - "@typescript/typescript-freebsd-arm64@7.1.2"
+  - "@typescript/typescript-freebsd-x64@7.1.2"
+  - "@typescript/typescript-linux-arm64@7.1.2"
+  - "@typescript/typescript-linux-arm@7.1.2"
+  - "@typescript/typescript-linux-loong64@7.1.2"
+  - "@typescript/typescript-linux-mips64el@7.1.2"
+  - "@typescript/typescript-linux-ppc64@7.1.2"
+  - "@typescript/typescript-linux-riscv64@7.1.2"
+  - "@typescript/typescript-linux-s390x@7.1.2"
+  - "@typescript/typescript-linux-x64@7.1.2"
+  - "@typescript/typescript-netbsd-arm64@7.1.2"
+  - "@typescript/typescript-netbsd-x64@7.1.2"
+  - "@typescript/typescript-openbsd-arm64@7.1.2"
+  - "@typescript/typescript-openbsd-x64@7.1.2"
+  - "@typescript/typescript-sunos-x64@7.1.2"
+  - "@typescript/typescript-win32-arm64@7.1.2"
+  - "@typescript/typescript-win32-x64@7.1.2"
+  - typescript@7.1.2
+  - "@cloudflare/vite-plugin@1.72.3"
