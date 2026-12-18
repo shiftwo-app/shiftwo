@@ -15,9 +15,9 @@
 		"dev:cloudflare": "CLOUDFLARE=1 vp dev",
 		"build:cloudflare": "CLOUDFLARE=1 vp build",
 		"preview:cloudflare": "CLOUDFLARE=1 vp preview",
-		"deploy:cloudflare": "pnpm build:cloudflare && wrangler deploy",
-		"d1:migrate:local": "wrangler d1 migrations apply DB --local",
-		"d1:migrate:remote": "wrangler d1 migrations apply DB --remote",
+		"deploy:cloudflare": "pnpm build:cloudflare && cf deploy --prebuilt",
+		"d1:migrate:local": "node scripts/d1-migrate.ts local",
+		"d1:migrate:remote": "node scripts/d1-migrate.ts remote",
 		"check": "vp check",
 		"check:fix": "vp check --fix",
 		"test": "vp test",
@@ -50,18 +50,18 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@cloudflare/vite-plugin": "^1.72.3",
+		"@cloudflare/vite-plugin": "^2.1.1",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.1",
+		"cf": "^1.1.0",
 		"prisma": "^7.10.1",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.1.2",
 		"vite": "catalog:",
-		"vite-plus": "catalog:",
-		"wrangler": "^4.175.0"
+		"vite-plus": "catalog:"
 	},
 	"engines": {
 		"node": ">=26"

@@ -14,7 +14,7 @@ export const cloudflareDatabase: CloudflareDatabase = {
 	create() {
 		if (!env.HYPERDRIVE) {
 			throw new Error(
-				"wrangler.jsonc に HYPERDRIVE の binding がありません（DATABASE_PROVIDER=postgresql のときに要ります）",
+				"cloudflare.config.ts に HYPERDRIVE の binding がありません（DATABASE_PROVIDER=postgresql のときに要ります）",
 			);
 		}
 		return new PrismaClient({

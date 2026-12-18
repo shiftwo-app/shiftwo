@@ -7,6 +7,7 @@ prisma/generated-schema
 prisma/*.db
 .tanstack
 .wrangler
+.cloudflare
 .env*
 .dev.vars*
 deploy/docker/.env

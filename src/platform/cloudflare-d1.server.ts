@@ -13,7 +13,7 @@ export const cloudflareDatabase: CloudflareDatabase = {
 	create() {
 		if (!env.DB) {
 			throw new Error(
-				"wrangler.jsonc に DB（D1）の binding がありません（DATABASE_PROVIDER=sqlite のときに要ります）",
+				"cloudflare.config.ts に DB（D1）の binding がありません（DATABASE_PROVIDER=sqlite のときに要ります）",
 			);
 		}
 		return new PrismaClient({

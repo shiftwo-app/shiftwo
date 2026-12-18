@@ -4,7 +4,7 @@ allowBuilds:
   esbuild: true
   prisma: true
   sharp: false
-  # wrangler と @cloudflare/vite-plugin が使う Workers のランタイム（バイナリの確認）
+  # cf と @cloudflare/vite-plugin が使う Workers のランタイム（バイナリの確認）
   workerd: true
 
 overrides:

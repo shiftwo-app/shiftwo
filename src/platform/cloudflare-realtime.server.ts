@@ -49,7 +49,7 @@ export class ShiftBoardRoom extends DurableObject {
 const rooms = () => {
 	if (!env.SHIFT_BOARD_ROOMS) {
 		throw new Error(
-			"wrangler.jsonc に SHIFT_BOARD_ROOMS（Durable Object）の binding がありません",
+			"cloudflare.config.ts に SHIFT_BOARD_ROOMS（Durable Object）の binding がありません",
 		);
 	}
 	return env.SHIFT_BOARD_ROOMS;

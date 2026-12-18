@@ -53,7 +53,8 @@ yarn-error.log*
 # アップロードしたファイル（STORAGE_DRIVER=local の既定の置き場所）
 /data/
 
-# Cloudflare（wrangler のローカルの状態と、ローカルの秘密の値）
+# Cloudflare（cf と Vite の plugin が作る build・ローカルの状態・型と、ローカルの秘密の値）
+/.cloudflare/
 /.wrangler/
 .dev.vars*
 
